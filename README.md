@@ -4,8 +4,8 @@
 
 一台电脑 + 一块大屏，局域网内所有设备扫码即可点歌、切歌、调音，无需额外硬件，无需公网，开箱即用。
 
-基于开源项目改造：https://github.com/ma303973022/junyao-ktv 、https://github.com/mary20050520/qmunlock 
-
+基于开源项目改造：https://github.com/ma303973022/junyao-ktv 、https://github.com/mary20050520/qmunlock   
+中转站我推荐Zeus：https://zeusnorun.com/
 
 ---
 
