@@ -196,3 +196,12 @@ QQ 音乐客户端需要处于运行状态；如果是以管理员身份运行�
 
 ---
 
+## 运行截图
+
+<img width="2559" height="1398" alt="ScreenShot_2026-12-25_094911_533" src="https://github.com/user-attachments/assets/bacc8e10-dcbd-4825-a857-d7405988e691" />  
+
+<img width="2559" height="1398" alt="ScreenShot_2026-12-25_094926_676" src="https://github.com/user-attachments/assets/a7e3793b-e5be-4540-a318-44f0bbd19fe3" />  
+
+<img width="2559" height="1398" alt="ScreenShot_2026-12-25_094850_081" src="https://github.com/user-attachments/assets/f963f24e-38f6-41af-b6e9-026318b6579f" />
+
+
