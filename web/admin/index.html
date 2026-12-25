@@ -701,7 +701,8 @@ async function loadMediaStatus(){
   try{
     const d = await apiQqm('/api/media/status');
     const s = d.summary || {};
-    const cur = d.current ? `${esc(d.current.title || '')} · ${esc(d.current.stage || '')}` : '空闲';
+    const active = Array.isArray(d.active) ? d.active : [];
+    const cur = active.length ? active.map(item => esc(item.title || '')).filter(Boolean).join('、') : '空闲';
     document.getElementById('media-stat').innerHTML =
       `<div>曲库：<b>${s.total || 0}</b> 首</div>` +
       `<div>歌词已缓存：<b>${s.lyricReady || 0}</b></div>` +

@@ -671,7 +671,7 @@ app.get('/api/songs/:id/lyrics', (req, res) => {
 app.post('/api/songs/:id/prepare', async (req, res) => {
   const songId = Number(req.params.id);
   try {
-    mediaJobs.enqueue(songId, { priority: true });
+    mediaJobs.enqueue(songId, { playback: true });
     const waitStem = String(req.query.waitStem || '1') !== '0';
     const data = await mediaJobs.prepareSong(songId, { waitStem, foreground: true });
     res.json({ ok: true, data });
@@ -708,7 +708,7 @@ app.post('/api/queue', (req, res) => {
   db.prepare('UPDATE songs SET play_count=play_count+1 WHERE id=?').run(song_id);
   const playing = db.prepare("SELECT * FROM queue WHERE status='playing'").get();
   if (!playing) db.prepare("UPDATE queue SET status='playing' WHERE id=?").run(info.lastInsertRowid);
-  mediaJobs.enqueue(song_id, { priority: !playing });
+  mediaJobs.enqueue(song_id, { playback: true });
   broadcastQueue();
   res.json({ ok: true, id: info.lastInsertRowid });
 });
@@ -743,7 +743,7 @@ app.post('/api/queue/next', (req, res) => {
   const nxt = db.prepare("SELECT * FROM queue WHERE status='waiting' ORDER BY is_top DESC, id ASC LIMIT 1").get();
   if (nxt) {
     db.prepare("UPDATE queue SET status='playing' WHERE id=?").run(nxt.id);
-    mediaJobs.enqueue(nxt.song_id, { priority: true });
+    mediaJobs.enqueue(nxt.song_id, { playback: true });
   }
   broadcastQueue(); res.json({ ok: true });
 });
