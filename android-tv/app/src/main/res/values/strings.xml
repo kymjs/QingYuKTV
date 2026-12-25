@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">轻羽K歌</string>
+    <string name="setup_title">连接轻羽K歌服务器</string>
+    <string name="setup_hint">例如 http://192.168.1.8:8083/tv</string>
+    <string name="setup_help">请填写电视与服务器同一局域网内的地址。只填 IP 和端口也可以，例如 192.168.1.8:8083。</string>
+    <string name="setup_connect">进入大屏</string>
+    <string name="setup_empty">请先填写服务器地址</string>
+    <string name="load_error">页面加载失败，请检查服务器地址和网络。按菜单键可重新设置。</string>
+</resources>

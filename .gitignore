@@ -1,0 +1,39 @@
+# Node
+node_modules/
+npm-debug.log*
+
+# 构建产物 / 打包工具
+*.fpk
+fnpack
+fnpack-*
+
+# 系统/编辑器杂项
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# 运行时数据（本地测试容器落盘的数据库、封面、HLS缓存等，不应入库）
+data/
+mv/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 端到端测试的临时目录（tests/tools/*.js 会用到）
+.e2e/
+
+# qmunlock 是独立仓库（自带 .git），只是本项目的算法参考来源，
+# 功能已经移植进 server/qqm/，这个目录不入库。
+qmunlock/
+
+# 本地脚本运行产物
+.deploy/
+dist/
+android-tv/local.properties
+android-tv/keystore/
+android-tv/.gradle/
+android-tv/app/build/
+*.apk
+

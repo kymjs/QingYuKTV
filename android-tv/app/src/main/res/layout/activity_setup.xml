@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1A1024"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="48dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/setup_title"
+        android:textColor="#FFFFFF"
+        android:textSize="28sp" />
+
+    <TextView
+        android:layout_width="720dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="@string/setup_help"
+        android:textColor="#D0C4DC"
+        android:textSize="16sp" />
+
+    <EditText
+        android:id="@+id/server_url"
+        android:layout_width="720dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:background="#2A1C38"
+        android:hint="@string/setup_hint"
+        android:imeOptions="actionGo"
+        android:importantForAutofill="no"
+        android:inputType="textUri"
+        android:padding="16dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#8A7A98"
+        android:textSize="20sp" />
+
+    <Button
+        android:id="@+id/connect_button"
+        android:layout_width="240dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="@string/setup_connect"
+        android:textSize="18sp" />
+</LinearLayout>

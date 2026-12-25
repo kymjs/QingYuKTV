@@ -1,0 +1,20 @@
+{
+  "name": "ktv-server",
+  "version": "1.0.0",
+  "description": "局域网K歌系统服务端",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "express": "^4.19.2",
+    "ws": "^8.16.0",
+    "multer": "^1.4.5-lts.1",
+    "qrcode": "^1.5.3"
+  }
+}
