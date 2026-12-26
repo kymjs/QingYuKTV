@@ -69,6 +69,30 @@ function pickArtist(item) {
   return names.join(' / ');
 }
 
+// QQ 音乐同一首歌会同时给两个名字：
+//   name  —— 去掉版本后缀的短名，例如 "突然的自我"
+//   title —— 带版本的完整歌名，例如 "突然的自我 (Live)"、"无条件 (Live 2015)"
+// 点歌列表要能区分录音室版和 Live 版，所以入库和展示都用完整 title。
+function pickSongTitle(item) {
+  if (!item) return '';
+  return String(item.title || item.name || item.songname || '').trim();
+}
+
+function pickSongName(item) {
+  if (!item) return '';
+  return String(item.name || item.songname || '').trim();
+}
+
+// 只在当前库内歌名还是 QQ 短名、而完整 title 多出版本后缀时才回补。
+// 管理员手工改过的歌名不会被覆盖。
+function shouldRefreshStoredTitle(currentTitle, meta) {
+  const next = String((meta && meta.title) || '').trim();
+  const current = String(currentTitle || '').trim();
+  if (!next || current === next) return false;
+  const base = String((meta && meta.name) || '').trim();
+  return !!(base && current === base && next !== base);
+}
+
 function pickSingers(item) {
   const singers = item && Array.isArray(item.singer) ? item.singer : [];
   return singers
@@ -112,12 +136,13 @@ async function fetchSongMeta(mids) {
     chunk.forEach((mid, i) => {
       const item = data[i];
       if (!item) return;
-      const title = item.name || item.title || '';
+      const title = pickSongTitle(item);
       if (!title) return;
       const album = item.album || {};
       const mv = item.mv || {};
       out.set(mid, {
         title,
+        name: pickSongName(item),
         artist: pickArtist(item),
         album: album.name || album.title || '',
         albumMid: album.mid || '',
@@ -131,5 +156,15 @@ async function fetchSongMeta(mids) {
   return out;
 }
 
-module.exports = { fetchSongMeta, buildMetaPath, chunkMids, MetadataError, MAX_BATCH, pickSingers };
+module.exports = {
+  fetchSongMeta,
+  buildMetaPath,
+  chunkMids,
+  MetadataError,
+  MAX_BATCH,
+  pickSingers,
+  pickSongTitle,
+  pickSongName,
+  shouldRefreshStoredTitle,
+};
 

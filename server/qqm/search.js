@@ -1,5 +1,5 @@
 const { getJson } = require('./client');
-const { fetchSongMeta } = require('./metadata');
+const { fetchSongMeta, pickSongTitle } = require('./metadata');
 
 function normalize(text) {
   return String(text || '')
@@ -37,7 +37,7 @@ function parseSearchItem(item) {
   return {
     mid: item.mid || item.songmid || '',
     songId: Number(item.id) || 0,
-    title: item.name || item.title || item.songname || '',
+    title: pickSongTitle(item),
     artist: singers.map(s => s && s.name).filter(Boolean).join(' / '),
     singers: singers.filter(s => s && (s.mid || s.name)).map(s => ({ mid: s.mid || '', name: s.name || '' })),
     albumMid: album.mid || item.albummid || '',

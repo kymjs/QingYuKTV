@@ -588,13 +588,21 @@ function queuedCount() {
   return ids.size;
 }
 
+function waitingJob() {
+  if (!bufferedSongId) return null;
+  const song = songById(bufferedSongId);
+  return { songId: bufferedSongId, title: song ? song.title : '', role: 'waiting' };
+}
+
 function status() {
   const active = activeJobs();
+  const waiting = waitingJob();
   const current = active[0] ? { songId: active[0].songId, title: active[0].title, stage: active[0].role } : null;
   return {
     running: !!(downloadJob || stemJob || downloadBusy || playbackPending.length || libraryPending.length || bufferedSongId),
     current,
     active,
+    waiting,
     queued: queuedCount(),
     separatorReady: separator.isReady(),
     summary: store.summarizeMedia(),

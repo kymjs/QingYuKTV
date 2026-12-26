@@ -24,7 +24,7 @@
   function place() {
     const video = videoEl();
     if (!video) return;
-    const fs = video.classList.contains('video-fs');
+    const fs = !!(window.ktv_fs || video.classList.contains('video-fs'));
     document.body.classList.toggle('fs-karaoke', fs);
     const rect = fs
       ? { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
@@ -111,7 +111,10 @@
     document.getElementById('ktv-line-cur').innerHTML = renderLine(pair.cur, nowMs);
     document.getElementById('ktv-line-next').textContent = pair.next ? pair.next.text : '';
     lyricsEl.classList.add('show');
-    place();
+    if (!tick._placedAt || Date.now() - tick._placedAt > 300) {
+      place();
+      tick._placedAt = Date.now();
+    }
     raf = requestAnimationFrame(tick);
   }
 

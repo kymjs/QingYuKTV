@@ -17,6 +17,7 @@ const { PORT, COVER_DIR, LYRIC_DIR, PHOTO_DIR, ensureRuntimeDirs } = require('./
 const mediaJobs = require('./media-jobs');
 const mediaStore = require('./media-store');
 const { readCachedLyric } = require('./qqm/lyric');
+const { listArtists, filterSongsByArtist } = require('./artists');
 
 ensureRuntimeDirs();
 const app = express();
@@ -327,7 +328,12 @@ app.get('/api/songs', (req, res) => {
   const artist = (req.query.artist || '').trim();
   let rows;
   if (artist) {
-    rows = db.prepare('SELECT * FROM songs WHERE artist = ? ORDER BY title').all(artist);
+    // 合唱歌的 artist 是 "A / B" 这种整串，精确匹配会漏掉。按拆开后的
+    // 每位歌手匹配，点 A 或点 B 都能看到这首歌。
+    rows = filterSongsByArtist(
+      db.prepare('SELECT * FROM songs ORDER BY title').all(),
+      artist
+    );
   } else if (q) {
     rows = db.prepare('SELECT * FROM songs WHERE title LIKE ? OR artist LIKE ? ORDER BY play_count DESC LIMIT 100').all(`%${q}%`, `%${q}%`);
   } else {
@@ -348,8 +354,9 @@ app.get('/api/songs/letter/:letter', (req, res) => {
 
 // ---------- 歌手列表 ----------
 app.get('/api/artists', (req, res) => {
-  const rows = db.prepare("SELECT artist, COUNT(*) as count FROM songs WHERE artist IS NOT NULL AND artist != '' GROUP BY artist ORDER BY artist").all();
-  res.json(rows);
+  // 合唱歌要分别计入每一位歌手，不能把 "A / B" 当成一个新歌手。
+  const rows = db.prepare("SELECT artist FROM songs WHERE artist IS NOT NULL AND artist != ''").all();
+  res.json(listArtists(rows.map(r => r.artist)));
 });
 
 // ---------- 历史 (常唱) ----------
@@ -784,6 +791,14 @@ server.listen(PORT, () => {
 scanLibrary().then(() => {
   setTimeout(() => mediaJobs.enqueueLibrary(), 8000);
 }).catch(e => log.error('SCAN', `初始扫描失败: ${e.message}`));
+
+// 旧库里 QQ 音乐曲目的歌名取的是短名 name，Live / 现场版后缀被丢掉了。
+// 启动后按 MID 把完整 title 补回去；只改显示用的歌名，不重建媒体缓存。
+qqm.refreshQqmSongTitles().then(result => {
+  if (result && result.updated) {
+    log.info('QQM', `已按 QQ 音乐完整歌名回补 ${result.updated} 首`);
+  }
+}).catch(e => log.warn('QQM', `回补完整歌名失败: ${e.message}`));
 
 // HLS 缓存每日清理：传入一个"当前曲库里有效歌曲 id 列表"的取值函数，供
 // hlsgen.js 判断哪些 HLS 缓存目录是孤儿（对应歌曲已被删除/曲库文件已缺失）。

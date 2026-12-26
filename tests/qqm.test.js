@@ -512,3 +512,34 @@ test('元数据查询按 50 个一批切分，URL 用逗号分隔', () => {
   assert.ok(url.includes('format=json'));
 });
 
+test('入库歌名采用 QQ 音乐完整 title，保留 Live 等版本后缀', () => {
+  assert.strictEqual(
+    metadataApi.pickSongTitle({ name: '突然的自我', title: '突然的自我 (Live)' }),
+    '突然的自我 (Live)'
+  );
+  assert.strictEqual(
+    metadataApi.pickSongTitle({ name: '无条件', title: '无条件 (Live 2015)' }),
+    '无条件 (Live 2015)'
+  );
+  assert.strictEqual(
+    metadataApi.pickSongTitle({ name: '给自己的歌', title: '给自己的歌 (现场版)' }),
+    '给自己的歌 (现场版)'
+  );
+  assert.strictEqual(
+    metadataApi.pickSongTitle({ name: '分分钟需要你', title: '分分钟需要你' }),
+    '分分钟需要你'
+  );
+  assert.strictEqual(metadataApi.pickSongTitle({ name: '只有短名' }), '只有短名');
+});
+
+test('已入库短名可回补成完整 title，手工改过的歌名不动', () => {
+  const liveMeta = { name: '突然的自我', title: '突然的自我 (Live)' };
+  assert.strictEqual(metadataApi.shouldRefreshStoredTitle('突然的自我', liveMeta), true);
+  assert.strictEqual(metadataApi.shouldRefreshStoredTitle('突然的自我 (Live)', liveMeta), false);
+  assert.strictEqual(metadataApi.shouldRefreshStoredTitle('突然的自我（现场收藏）', liveMeta), false);
+  assert.strictEqual(
+    metadataApi.shouldRefreshStoredTitle('分分钟需要你', { name: '分分钟需要你', title: '分分钟需要你' }),
+    false
+  );
+});
+

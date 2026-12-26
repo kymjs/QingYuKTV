@@ -138,7 +138,7 @@ test('前台占用下载路时，后台不选取下载歌曲', () => {
   assert.strictEqual(schedule.pickBackgroundMediaSong(), null);
 });
 
-test('状态里的当前任务不含等分离的缓冲歌曲', () => {
+test('状态分别给出下载、等待分离和伴奏分离中的歌', () => {
   const downloading = addSong('downloading');
   const separating = addSong('separating');
   const buffered = addSong('buffered');
@@ -149,6 +149,7 @@ test('状态里的当前任务不含等分离的缓冲歌曲', () => {
 
   const data = schedule.status();
   assert.deepStrictEqual(data.active.map(item => item.songId).sort(), [downloading, separating].sort());
-  assert.ok(!data.active.some(item => item.songId === buffered));
+  assert.strictEqual(data.waiting.songId, buffered);
+  assert.strictEqual(data.waiting.title, 'buffered');
   assert.ok(data.queued >= 1);
 });

@@ -191,7 +191,7 @@ header{
         <span class="ci" id="r-play-icon">⏸</span><span class="cl" id="r-play-label">暂停</span>
       </div>
       <div class="ctrl-btn cyan" onclick="sendCtrl('voice')">
-        <span class="ci">🎤</span><span class="cl" id="r-voice-label">原/伴唱</span>
+        <span class="ci">🎤</span><span class="cl" id="r-voice-label">原唱</span>
       </div>
       <div class="ctrl-btn" onclick="sendCtrl('repeat')">
         <span class="ci">🔄</span><span class="cl">重唱</span>
@@ -277,7 +277,14 @@ function connectWS(){
 }
 connectWS();
 
-function sendCtrl(action){ sendWS({type:'control',action}); }
+function sendCtrl(action){
+  sendWS({type:'control',action});
+  if(action==='voice'){
+    localVoice=!localVoice;
+    const el=document.getElementById('r-voice-label');
+    if(el)el.textContent=localVoice?'原唱':'伴唱';
+  }
+}
 function sendWS(obj){ if(window._ws&&window._ws.readyState===1) window._ws.send(JSON.stringify(obj)); }
 
 function onQueue(){

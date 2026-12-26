@@ -702,7 +702,9 @@ async function loadMediaStatus(){
     const d = await apiQqm('/api/media/status');
     const s = d.summary || {};
     const active = Array.isArray(d.active) ? d.active : [];
-    const cur = active.length ? active.map(item => esc(item.title || '')).filter(Boolean).join('、') : '空闲';
+    const download = active.find(item => item.role === 'download');
+    const stem = active.find(item => item.role === 'stem');
+    const waiting = d.waiting && d.waiting.title ? d.waiting : null;
     document.getElementById('media-stat').innerHTML =
       `<div>曲库：<b>${s.total || 0}</b> 首</div>` +
       `<div>歌词已缓存：<b>${s.lyricReady || 0}</b></div>` +
@@ -710,7 +712,10 @@ async function loadMediaStatus(){
       `<div>MV 已缓存：<b>${s.mvReady || 0}</b></div>` +
       `<div>写真已缓存：<b>${s.photoReady || 0}</b></div>` +
       `<div>分离环境：<b>${d.separatorReady ? '已安装' : '未安装'}</b></div>` +
-      `<div>后台队列：<b>${d.queued || 0}</b>　当前：${cur}</div>`;
+      `<div>任务队列：<b>${d.queued || 0}</b></div>` +
+      `<div>生成MV与歌词：<b>${download ? esc(download.title || '') : '无'}</b></div>` +
+      `<div>等待伴奏分离：<b>${waiting ? esc(waiting.title || '') : '无'}</b></div>` +
+      `<div>伴奏分离：<b>${stem ? esc(stem.title || '') : '无'}</b></div>`;
   }catch(e){ toast(e.message); }
 }
 async function startMediaPrepare(){

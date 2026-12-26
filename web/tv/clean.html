@@ -141,8 +141,11 @@
     // 没有显式 width/height，不少内核仍会回退成默认的 300×150 固有尺寸——这
     // 也是为什么当初只在 .video-fs 上补 inset 的长写属性还不够，必须像
     // #home 一样显式赋像素值（同样用虚拟画布尺寸 vw/vh，原因同上）。
-    var v = document.getElementById('ktv-video');
-    if (v && v.classList.contains('video-fs')) { v.style.width = vw + 'px'; v.style.height = vh + 'px'; }
+    var panel = document.getElementById('now-panel');
+    if (document.body.classList.contains('ktv-fs-mode') && panel) {
+      panel.style.width = vw + 'px';
+      panel.style.height = vh + 'px';
+    }
   }
   window.__fitViewport = fitViewport; // 供 enterFullscreen() 在切换的瞬间立即调用一次，不用等下一次 resize/定时校正
   fitViewport();
@@ -230,6 +233,14 @@ html,body{width:100%;height:100%;width:100vw;height:100vh;overflow:hidden;backgr
 @keyframes vlSpin{to{transform:rotate(360deg)}}
 .vl-text{font-size:17px;color:rgba(255,255,255,.6);letter-spacing:1px}
 .video-fs{position:fixed;top:0;right:0;bottom:0;left:0;object-fit:contain;z-index:50;background:#000;pointer-events:none}
+/* 全屏不再把 <video> 挪到 body。电视 WebView 挪动正在播放的媒体元素后，
+   播放时钟容易停住。全屏只把原来的 MV 容器拉满，video 留在原父节点里。 */
+body.ktv-fs-mode #now-panel{position:fixed !important;top:0;right:0;bottom:0;left:0;
+  width:100% !important;height:100% !important;border-radius:0;z-index:50;
+  transform:none;background:#000}
+body.ktv-fs-mode #topbar,body.ktv-fs-mode #mid-cards,body.ktv-fs-mode #right-queue,
+body.ktv-fs-mode #footer,body.ktv-fs-mode #mv-ctrl,body.ktv-fs-mode #now-info,
+body.ktv-fs-mode #qr-corner,body.ktv-fs-mode #now-idle{display:none !important}
 /* HOME */
 #home{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;display:flex;flex-direction:column}
 /* ============ 模块：头部 HEADER（标题+搜索+已点+信号+时间） ============ */
@@ -668,7 +679,7 @@ html[data-layout="mobile"] #footer{padding:4px 12px 8px}
       </div>
       <div id="mv-ctrl">
         <button class="mvbtn" data-f onclick="openPanel('eq')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span class="mvlbl">均衡器</span></button>
-        <button class="mvbtn" data-f id="btn-voice" onclick="toggleVoice()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span class="mvlbl">原/伴唱</span></button>
+        <button class="mvbtn" data-f id="btn-voice" onclick="toggleVoice()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span class="mvlbl">原唱</span></button>
         <button class="mvbtn" data-f onclick="adjVolume(-0.1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="10 5 5.5 9 2 9 2 15 5.5 15 10 19 10 5" fill="currentColor" stroke="none"/><line x1="15" y1="12" x2="22" y2="12"/></svg><span class="mvlbl">音量-</span></button>
         <button class="mvbtn" data-f id="mv-pause-btn" onclick="togglePause()"><span id="picon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg></span><span class="mvlbl" id="plbl2">播放</span></button>
         <button class="mvbtn" data-f onclick="adjVolume(0.1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="10 5 5.5 9 2 9 2 15 5.5 15 10 19 10 5" fill="currentColor" stroke="none"/><line x1="15" y1="12" x2="22" y2="12"/><line x1="18.5" y1="8.5" x2="18.5" y2="15.5"/></svg><span class="mvlbl">音量+</span></button>
@@ -706,7 +717,7 @@ html[data-layout="mobile"] #footer{padding:4px 12px 8px}
       <div class="ob" data-f onclick="exitKtvFullscreen()"><span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>主页</div>
       <div class="ob" data-f onclick="restartSong()"><span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>重唱</div>
       <div class="ob" data-f id="ob-pause" onclick="togglePause()"><span class="oi" id="op-icon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></span><span id="op-lbl">暂停</span></div>
-      <div class="ob" data-f id="ob-voice" onclick="toggleVoice()"><span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span><span id="ov-vlbl">原/伴唱</span></div>
+      <div class="ob" data-f id="ob-voice" onclick="toggleVoice()"><span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span><span id="ov-vlbl">原唱</span></div>
       <div class="ob" data-f onclick="cutSong()"><span class="oi"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="4" width="2" height="16"/></svg></span>切歌</div>
       <div class="ob" data-f onclick="toggleFsQueue()"><span class="oi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>队列</div>
     </div>
@@ -1065,9 +1076,9 @@ const VoiceManager = (() => {
     /** 首次用户交互时调用，激活 Web Audio */
     wake(v) { initWA(v); },
     /** 切换到原唱 */
-    setOriginal(v) { _isOriginal = true;  apply(v); return mode; },
+    setOriginal(v) { if (v && _trackCount < 2) initWA(v); _isOriginal = true;  apply(v); return mode; },
     /** 切换到伴唱 */
-    setAccompaniment(v) { _isOriginal = false; apply(v); return mode; },
+    setAccompaniment(v) { if (v && _trackCount < 2) initWA(v); _isOriginal = false; apply(v); return mode; },
     /** 当前是否原唱 */
     get isOriginal() { return _isOriginal; },
     /** 当前模式 */
@@ -1092,8 +1103,8 @@ const VoiceManager = (() => {
   };
 })();
 
-// 首次用户交互激活 Web Audio（必须，浏览器安全策略）
-document.addEventListener('click', () => VoiceManager.wake(video), { once: false, passive: true });
+// Web Audio 只在真正需要声道复制或均衡器时接入。任意点击都
+// createMediaElementSource() 会让部分电视 WebView 在 HLS 播放中途停住。
 // 新歌加载后重新检测，trackCount 由服务端 ffprobe 探测得出，见 renderAll() 里 curSong 的赋值
 video.addEventListener('loadedmetadata', () => VoiceManager.onLoad(video, curSong && curSong.audio_tracks));
 // 拼音映射
@@ -1108,17 +1119,25 @@ function getInitials(str){let out='';for(const ch of String(str||'')){if(/\s/.te
 let queueData=[],curSong=null,isPaused=false,isFS=false,endingNotified=false;
 let hlsInstance=null;
 function destroyHls(){if(hlsInstance){try{hlsInstance.destroy();}catch(e){}hlsInstance=null;}}
+function resetMediaElement(v){
+  destroyHls();
+  try{v.pause();}catch(e){}
+  v.removeAttribute('src');
+  try{v.load();}catch(e){}
+}
 // 加载一首新歌：优先用 hls.js 播放 HLS(master.m3u8 里声明的每条音轨都是独立分片，
 // 切音轨/拖进度条都不会打断视频)；hls.js 不可用但浏览器原生支持 HLS(如 Safari)则
 // 直接把 src 指过去；两者都不支持时兜底退回旧的整段直传接口(仅默认音轨，无法切换)。
-function loadSong(v,songId){
+function loadSong(v,songId,startAt){
   hideToast();
   document.getElementById('video-loading').classList.add('show');
-  destroyHls();
+  resetMediaElement(v);
   const url=`${BASE}/hls/${songId}/master.m3u8`;
+  const startPosition=(typeof startAt==='number'&&startAt>0)?startAt:0;
   const fallbackToRaw=()=>{
     destroyHls();
     v.src=`${BASE}/stream/${songId}`;
+    if(startPosition>0){try{v.currentTime=startPosition;}catch(e){}}
     if(!isPaused)v.play().catch(()=>{});
   };
   if(window.Hls&&Hls.isSupported()){
@@ -1128,7 +1147,7 @@ function loadSong(v,songId){
     // 而不是从头开始——对 KTV 场景这是绝对不能接受的(唱到一半才进画面)。
     // 显式指定 startPosition:0 强制从第 0 秒起播，转码完成后(出现
     // ENDLIST)也不受影响，继续正常播放/寻址。
-    const hls=new Hls({ startPosition: 0 });
+    const hls=new Hls({ startPosition: startPosition });
     hls.on(Hls.Events.ERROR,(_,data)=>{
       console.error('[hls]',data.type,data.details);
       // 致命错误(清单/分片加载失败、当前源文件编码在容器里放不下等)：不再死等，
@@ -1181,7 +1200,7 @@ function renderAll(){
     document.getElementById('ni-meta').textContent=`${playing.artist||''} · ${playing.nickname}`;
     document.getElementById('ov-title').textContent=playing.title;
     document.getElementById('ov-artist').textContent=`${playing.artist||''} · ${playing.nickname}`;
-    if(!curSong||curSong.queue_id!==playing.queue_id){curSong=playing;endingNotified=false;
+    if(!curSong||curSong.queue_id!==playing.queue_id){curSong=playing;endingNotified=false;playRecoveries=0;playWatchHits=0;playWatchTime=-1;
       const startId=playing.queue_id;
       const startTracks=Number(playing.audio_tracks)||1;
       loadSong(video,playing.song_id);
@@ -1212,17 +1231,20 @@ function syncPauseUI(){
 video.addEventListener('play',syncPauseUI);
 video.addEventListener('playing',()=>document.getElementById('video-loading').classList.remove('show'));
 video.addEventListener('pause',syncPauseUI);
-function togglePause(){VoiceManager.wake(video);if(video.paused)video.play().catch(()=>{});else video.pause();}
+function togglePause(){if(video.paused)video.play().catch(()=>{});else video.pause();}
 function cutSong(){fetch('/api/queue/next',{method:'POST'});}
-function restartSong(){VoiceManager.wake(video);if(curSong&&curSong.song_id){loadSong(video,curSong.song_id);isPaused=false;}else{video.currentTime=0;isPaused=false;video.play().catch(()=>{});}showToast('重唱 🔄');}
+function restartSong(){if(curSong&&curSong.song_id){loadSong(video,curSong.song_id);isPaused=false;}else{video.currentTime=0;isPaused=false;video.play().catch(()=>{});}showToast('重唱 🔄');}
 function toggleVoice(){
   if(VoiceManager.isOriginal) VoiceManager.setAccompaniment(video);
   else VoiceManager.setOriginal(video);
-  // 按钮文案固定为"原/伴唱"，不再随状态在"原唱"/"伴唱"之间切换文字；
-  // 是否处于伴唱模式仅通过 .act 高亮样式区分。
+  const voiceLbl=VoiceManager.isOriginal?'原唱':'伴唱';
   document.getElementById('btn-voice').classList.toggle('act',!VoiceManager.isOriginal);
   document.getElementById('ob-voice').classList.toggle('act',!VoiceManager.isOriginal);
-  showToast('原/伴唱已切换');
+  const homeLbl=document.querySelector('#btn-voice .mvlbl');
+  if(homeLbl)homeLbl.textContent=voiceLbl;
+  const ovLbl=document.getElementById('ov-vlbl');
+  if(ovLbl)ovLbl.textContent=voiceLbl;
+  showToast('切换为'+voiceLbl);
 }
 // 均衡器：预设需要 Web Audio 已初始化（即已经播放过一次视频、发生过一次点击手势），
 // 没播过歌时直接提示，而不是静默失败让用户以为点了没反应。
@@ -1281,6 +1303,24 @@ setInterval(()=>{
   stallBufEnd=bufEnd;
   if(nearEnd&&stallStableCount>=4)advanceToNextSong();
 },1000);
+let playWatchTime=-1,playWatchHits=0,playRecoveries=0;
+setInterval(()=>{
+  if(!curSong||video.paused||video.ended||isPaused){playWatchHits=0;playWatchTime=video.currentTime||0;return;}
+  const t=video.currentTime||0;
+  if(playWatchTime>=0&&Math.abs(t-playWatchTime)<0.05)playWatchHits++;
+  else playWatchHits=0;
+  playWatchTime=t;
+  if(playWatchHits<3)return;
+  playWatchHits=0;
+  if(playRecoveries>=4)return;
+  playRecoveries++;
+  if(playRecoveries===1&&hlsInstance){
+    try{hlsInstance.startLoad(t);}catch(e){}
+    video.play().catch(()=>{});
+    return;
+  }
+  if(curSong.song_id)loadSong(video,curSong.song_id,t);
+},1000);
 // Bug4修复：全屏（video移至body，fs-tap点击层，ktv_fs）
 const fsOv=document.getElementById('fs-ov'),fsTap=document.getElementById('fs-tap');
 let ovTimer;
@@ -1299,15 +1339,11 @@ let ovTimer;
 // 把它的播放状态重置/暂停掉。这里记录挪动前的播放位置和播放/暂停状态，挪动后
 // 立即尝试恢复；同时用一个短延时兜底再恢复一次，防止这台电视浏览器是"挪动后
 // 异步才触发重置"，来不及被同步恢复覆盖掉。
-function restoreVideoPlayback(wasPlaying, t) {
-  if (Math.abs(video.currentTime - t) > 0.3) video.currentTime = t;
-  if (wasPlaying && video.paused) video.play().catch(() => {});
-}
 function enterFullscreen(){if(!curSong){showToast('先点一首歌吧 🎵');return;}pushFocus();isFS=true;window.ktv_fs=true;
-  var wasPlaying=!video.paused,t=video.currentTime;
-  document.body.appendChild(video);video.className='video-fs';
-  restoreVideoPlayback(wasPlaying,t);setTimeout(function(){restoreVideoPlayback(wasPlaying,t);},120);
-  if(window.__fitViewport)window.__fitViewport();fsTap.classList.add('on');showOverlay();}
+  document.body.classList.add('ktv-fs-mode','fs-karaoke');
+  if(window.__fitViewport)window.__fitViewport();
+  if(window.KtvKaraoke)KtvKaraoke.place();
+  fsTap.classList.add('on');showOverlay();}
 // Bug修复：这里原来叫 exitFullscreen()，通过 onclick="exitFullscreen()" 内联属性调用时，
 // 浏览器会把 document 隐式加入该处理函数的作用域链（相当于 with(document){ ... }），
 // 而 Document 接口本身就有一个原生方法 document.exitFullscreen()（全屏 API）。
@@ -1319,11 +1355,32 @@ function enterFullscreen(){if(!curSong){showToast('先点一首歌吧 🎵');ret
 // 它们是在 <script> 里直接调用函数名，走的是普通词法作用域，不会被 document 遮蔽，
 // 只有 onclick="..." 这种内联事件属性才会踩到这个坑。
 // 修复方式：把自定义函数改名为 exitKtvFullscreen，彻底避开与原生 API 的命名冲突。
-function exitKtvFullscreen(){isFS=false;window.ktv_fs=false;
-  var wasPlaying=!video.paused,t=video.currentTime;
-  video.className='video-home';video.style.width='';video.style.height='';nowPanel.insertBefore(video,nowPanel.firstChild);
-  restoreVideoPlayback(wasPlaying,t);setTimeout(function(){restoreVideoPlayback(wasPlaying,t);},120);
-  fsTap.classList.remove('on');fsOv.classList.remove('show');document.getElementById('fsq').classList.remove('open');clearTimeout(ovTimer);popFocus();}
+function exitKtvFullscreen(){if(!isFS)return;isFS=false;window.ktv_fs=false;
+  document.body.classList.remove('ktv-fs-mode','fs-karaoke');
+  nowPanel.style.width='';nowPanel.style.height='';
+  fsTap.classList.remove('on');fsOv.classList.remove('show');document.getElementById('fsq').classList.remove('open');clearTimeout(ovTimer);popFocus();
+  if(window.fitNowPanel)fitNowPanel();
+  if(window.KtvKaraoke)KtvKaraoke.place();}
+// 电视/电脑横屏：停在 /tv 主界面超过 10 秒没有操作，且当前有歌在播时，自动进入全屏演唱。
+// 竖屏手机布局、二级点歌面板、以及队列为空时都不触发，避免打断点歌或反复弹出“先点一首歌”。
+const HOME_IDLE_FS_MS=10000;
+let lastHomeActionAt=Date.now();
+function markHomeAction(){lastHomeActionAt=Date.now();}
+function canAutoEnterHomeFullscreen(){
+  if(isFS||!curSong||document.hidden)return false;
+  if(document.documentElement.getAttribute('data-layout')==='mobile')return false;
+  if(document.querySelector('.pd-full.open')||document.querySelector('.pd.open'))return false;
+  return true;
+}
+function checkHomeIdleFullscreen(){
+  if(!canAutoEnterHomeFullscreen())return;
+  if(Date.now()-lastHomeActionAt>=HOME_IDLE_FS_MS)enterFullscreen();
+}
+['pointerdown','pointermove','keydown','click','touchstart','wheel'].forEach(ev=>{
+  document.addEventListener(ev,markHomeAction,{passive:true,capture:true});
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)markHomeAction();});
+setInterval(checkHomeIdleFullscreen,300);
 // Bug1修复：showOverlay 被 keydown 全局监听、moveFocus 结尾等多处频繁调用（用于顺带
 // "续命"隐藏计时器），但原代码每次调用都无条件把 focIdx 重置为0。于是每次按方向键时，
 // keydown 处理函数先调用一次 showOverlay()（把 focIdx 归零），紧接着 moveFocus 才用这个
@@ -1369,7 +1426,7 @@ function closeTopPanel(){
   if(openFull){closePF(openFull.id.replace('pf-',''));return;}
   const openHalf=document.querySelector('.pd.open');
   if(openHalf){closePanel(openHalf.id.replace('pd-',''));return;}
-  if(video.classList.contains('video-fs')){exitKtvFullscreen();return;}
+  if(isFS){exitKtvFullscreen();return;}
   // Bug8：已经退到主页顶层了，没有任何弹窗/全屏可以再关——这里走"再按一次返回退出"
   // 的确认流程，而不是什么都不做（之前就是什么都不做，相当于返回键在主页完全失效）。
   if(window.__handleHomeBack)window.__handleHomeBack();
@@ -1529,7 +1586,7 @@ function doSearch(q){clearTimeout(st2);st2=setTimeout(async()=>{const songs=awai
 function loadSettings(){document.getElementById('s-host').textContent=location.host;fetch('/api/stats').then(r=>r.json()).then(d=>document.getElementById('s-songs').textContent=d.songCount+'首');}
 async function doScan(){showToast('扫描中…');let d;try{d=await fetch('/api/scan',{method:'POST'}).then(r=>r.json());}catch(e){showToast('⚠️ 扫描请求失败：'+e.message);return;}if(d.error==='MV_DIR_UNAVAILABLE'){showToast('⚠️ 曲库目录暂时无法访问，请检查挂载后重试');return;}if(d.ok===false){showToast('⚠️ 扫描出错：'+(d.error||'未知错误'));return;}showToast(`扫描完成：${d.total}首，新增${d.added}首，移除${d.removed||0}首`);allSongs=[];loadSettings();}
 // 遥控
-function handleRemote(m){switch(m.action){case 'play_pause':togglePause();break;case 'next':cutSong();break;case 'voice':toggleVoice();break;case 'repeat':restartSong();break;case 'fullscreen':isFS?exitKtvFullscreen():enterFullscreen();break;case 'home':if(isFS)exitKtvFullscreen();break;case 'focus_up':moveFocus('up');break;case 'focus_down':moveFocus('down');break;case 'focus_left':moveFocus('left');break;case 'focus_right':moveFocus('right');break;case 'ok':activateFocused();break;case 'back':closeTopPanel();break;}}
+function handleRemote(m){markHomeAction();switch(m.action){case 'play_pause':togglePause();break;case 'next':cutSong();break;case 'voice':toggleVoice();break;case 'repeat':restartSong();break;case 'fullscreen':isFS?exitKtvFullscreen():enterFullscreen();break;case 'home':if(isFS)exitKtvFullscreen();break;case 'focus_up':moveFocus('up');break;case 'focus_down':moveFocus('down');break;case 'focus_left':moveFocus('left');break;case 'focus_right':moveFocus('right');break;case 'ok':activateFocused();break;case 'back':closeTopPanel();break;}}
 // Fix2：全屏时焦点只在全屏覆盖层，主页时排除全屏层
 let focEls=[],focIdx=0;
 function getFocusables(){

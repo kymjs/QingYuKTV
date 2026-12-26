@@ -901,6 +901,31 @@ function getStatus() {
   };
 }
 
+// 把已入库 QQ 音乐曲目的歌名回补成接口返回的完整 title。
+// 只改 songs.title，不碰歌词/MV/伴奏缓存，也不改歌曲 id。
+async function refreshQqmSongTitles() {
+  const rows = db.prepare(`
+    SELECT id, title, source_mid
+    FROM songs
+    WHERE source = 'qqm' AND source_mid IS NOT NULL AND source_mid != ''
+  `).all();
+  if (!rows.length) return { total: 0, updated: 0 };
+
+  const metaMap = await metadataApi.fetchSongMeta(rows.map(r => r.source_mid));
+  const upd = db.prepare('UPDATE songs SET title = ? WHERE id = ?');
+  let updated = 0;
+  const apply = db.transaction(() => {
+    for (const row of rows) {
+      const meta = metaMap.get(row.source_mid);
+      if (!meta || !metadataApi.shouldRefreshStoredTitle(row.title, meta)) continue;
+      upd.run(meta.title, row.id);
+      updated += 1;
+    }
+  });
+  apply();
+  return { total: rows.length, updated };
+}
+
 // 已解密入库的 QQ 音乐曲目列表。
 function listDecryptedSongs() {
   const items = db.prepare(`
@@ -933,6 +958,7 @@ module.exports = {
   getCounts,
   getStatus,
   listDecryptedSongs,
+  refreshQqmSongTitles,
   cleanupOrphanOutputs,
   cleanupUndecryptable,
   pruneMissingFiles,
